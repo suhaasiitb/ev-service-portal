@@ -41,7 +41,7 @@ export function getTechnicianShift(tech) {
             const saved = localStorage.getItem(`tech_shift_${tech.id}`);
             if (saved) return saved;
         }
-    } catch (e) {
+    } catch {
         // ignore
     }
 
@@ -81,7 +81,7 @@ export function formatTime12Hr(time24) {
  * If logged within [start - 30m, start + 30m] => On-Time (+/- 30 min window allowed)
  * If logged after start + 30m => Late
  */
-export function evaluateCheckInAdherence(checkInTimeStr, shiftTimingStr, checkInDateStr) {
+export function evaluateCheckInAdherence(checkInTimeStr, shiftTimingStr) {
     if (!checkInTimeStr) return { status: "not_logged", label: "Not Logged", color: "gray" };
 
     const checkInDate = new Date(checkInTimeStr);
