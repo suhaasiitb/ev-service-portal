@@ -262,6 +262,9 @@ export function useB2COperations() {
     const activeSubscriptions = subscriptions.filter(
       (s) => s.status === "active" && new Date(s.expires_at) > now
     );
+    const pendingVerificationSubs = subscriptions.filter(
+      (s) => s.status === "pending_verification"
+    );
     const pendingFirstVisitSubs = activeSubscriptions.filter(
       (s) => s.payment_status === "pending"
     );
@@ -273,7 +276,7 @@ export function useB2COperations() {
 
       subscriptionRevenue += amt;
       const method = (s.collection_method || "").toLowerCase();
-      if (method === "upi") {
+      if (method === "upi" || method === "bank_transfer" || method === "online") {
         subscriptionUpiRevenue += amt;
       } else {
         subscriptionCashRevenue += amt;
@@ -285,6 +288,10 @@ export function useB2COperations() {
     const totalRevenue = ticketRevenue + subscriptionRevenue;
 
     const pendingFirstVisitValue = pendingFirstVisitSubs.reduce(
+      (sum, s) => sum + Number(s.price_inr || 0),
+      0
+    );
+    const pendingVerificationValue = pendingVerificationSubs.reduce(
       (sum, s) => sum + Number(s.price_inr || 0),
       0
     );
@@ -314,6 +321,8 @@ export function useB2COperations() {
       },
       subscriptionStats: {
         activeCount: activeSubscriptions.length,
+        pendingVerificationCount: pendingVerificationSubs.length,
+        pendingVerificationValue,
         pendingFirstVisitCount: pendingFirstVisitSubs.length,
         pendingFirstVisitValue,
       },

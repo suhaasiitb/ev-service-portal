@@ -198,17 +198,20 @@ export default function DashboardPage() {
           <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
             <div>
               <div className="text-xs font-semibold text-slate-600">
-                Pending 1st-Visit Fee
+                Pending Payment Verification
               </div>
               <div className="text-[11px] text-slate-400">
-                Collected at first service visit
+                Awaiting admin proof upload & approval
               </div>
             </div>
             <div className="text-right">
-              <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">
-                {subscriptionStats.pendingFirstVisitCount} pending (
-                {formatCurrencyINR(subscriptionStats.pendingFirstVisitValue)})
-              </span>
+              <button
+                onClick={() => navigate("/subscriptions")}
+                className="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition-colors cursor-pointer"
+              >
+                {subscriptionStats.pendingVerificationCount || 0} pending (
+                {formatCurrencyINR(subscriptionStats.pendingVerificationValue || 0)})
+              </button>
             </div>
           </div>
         </div>

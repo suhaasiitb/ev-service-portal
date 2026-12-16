@@ -22,7 +22,7 @@ export default function RepairNowLayout() {
     }
   });
 
-  const { openStats } = useB2COperations();
+  const { openStats, subscriptionStats } = useB2COperations();
   const { pendingCount: pendingAttendanceCount } = useTechnicianAttendance(null);
 
   useEffect(() => {
@@ -156,7 +156,16 @@ export default function RepairNowLayout() {
       badgeUrgent: openStats.expressOpenCount > 0 || openStats.unassignedCount > 0,
     },
     { path: "/historical-tickets", label: "Historical Tickets", icon: "🗂️" },
-    { path: "/subscriptions", label: "Subscriptions", icon: "🪪" },
+    {
+      path: "/subscriptions",
+      label: "Subscriptions",
+      icon: "🪪",
+      badge:
+        subscriptionStats?.pendingVerificationCount > 0
+          ? subscriptionStats.pendingVerificationCount
+          : null,
+      badgeUrgent: true,
+    },
     {
       path: "/technicians",
       label: "Technician Management",
