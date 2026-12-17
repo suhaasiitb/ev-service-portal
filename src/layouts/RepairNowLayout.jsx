@@ -14,13 +14,15 @@ export default function RepairNowLayout() {
   const [authLoading, setAuthLoading] = useState(true);
   const [accessDenied, setAccessDenied] = useState(false);
 
-  const [collapsed, setCollapsed] = useState(() => {
+  const [isHovered, setIsHovered] = useState(false);
+  const [isPinned, setIsPinned] = useState(() => {
     try {
-      return localStorage.getItem("rn_sidebar_collapsed") === "true";
+      return localStorage.getItem("rn_sidebar_pinned") === "true";
     } catch {
       return false;
     }
   });
+  const collapsed = !isPinned && !isHovered;
 
   const { openStats, subscriptionStats } = useB2COperations();
   const { pendingCount: pendingAttendanceCount } = useTechnicianAttendance(null);
@@ -84,11 +86,11 @@ export default function RepairNowLayout() {
     };
   }, [navigate]);
 
-  const toggleSidebar = () => {
-    setCollapsed((prev) => {
+  const togglePin = () => {
+    setIsPinned((prev) => {
       const next = !prev;
       try {
-        localStorage.setItem("rn_sidebar_collapsed", String(next));
+        localStorage.setItem("rn_sidebar_pinned", String(next));
       } catch {
         // ignore storage errors
       }
@@ -186,8 +188,10 @@ export default function RepairNowLayout() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
-      {/* Persistent Deep Slate Sidebar */}
+      {/* Persistent Deep Slate Auto-Retractable Sidebar */}
       <aside
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
         className={`${
           collapsed ? "w-20" : "w-64"
         } bg-slate-900 text-white h-screen sticky top-0 flex flex-col border-r border-slate-800 transition-all duration-200 shrink-0 z-30`}
@@ -211,24 +215,18 @@ export default function RepairNowLayout() {
           </div>
           {!collapsed && (
             <button
-              onClick={toggleSidebar}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
-              title="Collapse Sidebar"
+              onClick={togglePin}
+              className={`p-1.5 rounded-lg transition-colors shrink-0 ${
+                isPinned
+                  ? "text-teal-400 bg-slate-800 hover:bg-slate-700"
+                  : "text-slate-400 hover:text-white hover:bg-slate-800"
+              }`}
+              title={isPinned ? "Unpin Sidebar (Auto-retract)" : "Pin Sidebar Open"}
             >
-              ❮
+              {isPinned ? "📌" : "❯"}
             </button>
           )}
         </div>
-
-        {collapsed && (
-          <button
-            onClick={toggleSidebar}
-            className="mx-3 mt-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold transition-colors"
-            title="Expand Sidebar"
-          >
-            ❯
-          </button>
-        )}
 
         {/* Navigation Links */}
         <nav className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">

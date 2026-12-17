@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useB2COperations } from "../hooks/useB2COperations";
 import TicketDetailDrawer from "../components/b2c/TicketDetailDrawer";
 import {
@@ -24,12 +24,98 @@ export default function LiveTicketsPage() {
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [syncMessage, setSyncMessage] = useState("");
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [alarmActive, setAlarmActive] = useState(false);
+
+  const knownTicketIdsRef = useRef(null);
+  const audioCtxRef = useRef(null);
 
   // 1-second tick for live elapsed job timers
   useEffect(() => {
     const id = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
+
+  // Detect newly booked B2C tickets after initial load
+  useEffect(() => {
+    if (loading) return;
+    const currentIds = new Set(openTickets.map((t) => t.id));
+    if (knownTicketIdsRef.current === null) {
+      knownTicketIdsRef.current = currentIds;
+      return;
+    }
+
+    let hasNewTicket = false;
+    currentIds.forEach((id) => {
+      if (!knownTicketIdsRef.current.has(id)) {
+        hasNewTicket = true;
+        knownTicketIdsRef.current.add(id);
+      }
+    });
+
+    if (hasNewTicket) {
+      setAlarmActive(true);
+    }
+  }, [openTickets, loading]);
+
+  // Play repeating alarm chime while alarmActive is true
+  useEffect(() => {
+    if (!alarmActive) return;
+
+    const playChime = () => {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtxRef.current) {
+          audioCtxRef.current = new AudioCtx();
+        }
+        const ctx = audioCtxRef.current;
+        if (ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+
+        const now = ctx.currentTime;
+        const notes = [880, 1174.66]; // A5 -> D6 urgent alert chime
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.25, now + idx * 0.16 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.3);
+        });
+      } catch {
+        // Ignore audio errors if blocked by browser policy
+      }
+    };
+
+    playChime();
+    const intervalId = setInterval(playChime, 1300);
+    return () => clearInterval(intervalId);
+  }, [alarmActive]);
+
+  // Silence alarm as soon as user interacts within the page, and pre-warm AudioContext
+  useEffect(() => {
+    const handleUserInteraction = () => {
+      if (audioCtxRef.current && audioCtxRef.current.state === "suspended") {
+        audioCtxRef.current.resume().catch(() => {});
+      }
+      if (alarmActive) {
+        setAlarmActive(false);
+      }
+    };
+
+    window.addEventListener("pointerdown", handleUserInteraction);
+    window.addEventListener("keydown", handleUserInteraction);
+    return () => {
+      window.removeEventListener("pointerdown", handleUserInteraction);
+      window.removeEventListener("keydown", handleUserInteraction);
+    };
+  }, [alarmActive]);
 
   const handleSyncDispatch = async () => {
     setSyncMessage("");
@@ -105,6 +191,24 @@ export default function LiveTicketsPage() {
           {syncingDispatch ? "Syncing Dispatch..." : "⚡ Sync Auto-Dispatch"}
         </button>
       </div>
+
+      {alarmActive && (
+        <div className="px-4 py-3 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold flex items-center justify-between gap-3 shadow-md animate-pulse">
+          <div className="flex items-center gap-2">
+            <span className="text-base">🔔</span>
+            <span>
+              New B2C Ticket Booked! Click anywhere on the page or press any key to silence the alarm.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAlarmActive(false)}
+            className="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold shrink-0 cursor-pointer"
+          >
+            Silence Alarm
+          </button>
+        </div>
+      )}
 
       {syncMessage && (
         <div className="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-sm">
