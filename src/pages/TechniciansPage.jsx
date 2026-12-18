@@ -5,11 +5,10 @@ import PendingApprovalsTab from "../components/technician/PendingApprovalsTab";
 import AttendanceHistoryTab from "../components/technician/AttendanceHistoryTab";
 import TechnicianDetailsDrawer from "../components/technician/TechnicianDetailsDrawer";
 import RejectAttendanceModal from "../components/technician/RejectAttendanceModal";
-import { useTechnicianAttendance } from "../hooks/useTechnicianAttendance";
 import { useTechnicians } from "../hooks/useTechnicians";
 
 export default function TechniciansPage() {
-  const { session } = useOutletContext() || {};
+  const { session, techAttendance } = useOutletContext() || {};
 
   const {
     attendance,
@@ -17,7 +16,7 @@ export default function TechniciansPage() {
     loading: loadingAttendance,
     approveAttendance,
     disapproveAttendance,
-  } = useTechnicianAttendance(null);
+  } = techAttendance;
 
   const {
     technicians,

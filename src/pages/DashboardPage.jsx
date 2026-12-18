@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useB2COperations } from "../hooks/useB2COperations";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { useTechnicians } from "../hooks/useTechnicians";
-import { useTechnicianAttendance } from "../hooks/useTechnicianAttendance";
 import TicketDetailDrawer from "../components/b2c/TicketDetailDrawer";
 import {
   formatCurrencyINR,
@@ -12,6 +10,7 @@ import {
 
 export default function DashboardPage() {
   const navigate = useNavigate();
+  const { b2cOps, techAttendance } = useOutletContext();
   const {
     openTickets,
     openStats,
@@ -21,10 +20,10 @@ export default function DashboardPage() {
     loading: opsLoading,
     syncingDispatch,
     syncAutoDispatch,
-  } = useB2COperations();
+  } = b2cOps;
 
   const { technicians, loading: techLoading } = useTechnicians();
-  const { pendingCount: pendingAttendanceCount } = useTechnicianAttendance(null);
+  const { pendingCount: pendingAttendanceCount } = techAttendance;
 
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [nowMs, setNowMs] = useState(() => Date.now());

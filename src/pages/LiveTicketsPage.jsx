@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useB2COperations } from "../hooks/useB2COperations";
+import { useOutletContext } from "react-router-dom";
 import TicketDetailDrawer from "../components/b2c/TicketDetailDrawer";
 import {
   formatCurrencyINR,
@@ -9,13 +9,14 @@ import {
 } from "../utils/b2cHelpers";
 
 export default function LiveTicketsPage() {
+  const { b2cOps } = useOutletContext();
   const {
     openTickets,
     openStats,
     loading,
     syncingDispatch,
     syncAutoDispatch,
-  } = useB2COperations();
+  } = b2cOps;
 
   const [stageFilter, setStageFilter] = useState("all");
   const [expressOnly, setExpressOnly] = useState(false);

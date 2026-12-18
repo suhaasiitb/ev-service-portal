@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useB2COperations } from "../hooks/useB2COperations";
+import { useOutletContext } from "react-router-dom";
 import TicketDetailDrawer from "../components/b2c/TicketDetailDrawer";
 import {
   formatCurrencyINR,
@@ -11,7 +11,8 @@ import {
 const ITEMS_PER_PAGE = 15;
 
 export default function HistoricalTicketsPage() {
-  const { historicalTickets, loading } = useB2COperations();
+  const { b2cOps } = useOutletContext();
+  const { historicalTickets, loading } = b2cOps;
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");

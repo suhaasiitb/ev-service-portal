@@ -24,8 +24,10 @@ export default function RepairNowLayout() {
   });
   const collapsed = !isPinned && !isHovered;
 
-  const { openStats, subscriptionStats } = useB2COperations();
-  const { pendingCount: pendingAttendanceCount } = useTechnicianAttendance(null);
+  const b2cOps = useB2COperations();
+  const techAttendance = useTechnicianAttendance(null);
+  const { openStats, subscriptionStats } = b2cOps;
+  const { pendingCount: pendingAttendanceCount } = techAttendance;
 
   useEffect(() => {
     let active = true;
@@ -310,7 +312,7 @@ export default function RepairNowLayout() {
         </header>
 
         <main className="flex-1 p-6">
-          <Outlet context={{ session, userProfile }} />
+          <Outlet context={{ session, userProfile, b2cOps, techAttendance }} />
         </main>
       </div>
     </div>
